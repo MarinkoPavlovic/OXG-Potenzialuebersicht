@@ -5,6 +5,10 @@ const cityPotentialPriority = ['contract', 'interest', 'nonmarketable', 'inprogr
 function normalizePotentialLocation(value) {
   return String(value ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('de-DE');
 }
+function potentialPostalCode(value) {
+  const postal = String(value ?? '').trim();
+  return /^\d{1,5}$/.test(postal) ? postal.padStart(5, '0') : postal;
+}
 
 function uniquePotentialKey(row, index) {
   const id = normalizeAdsId(row[9]).replace(/^(\d+)\.0$/, '$1');
@@ -137,9 +141,10 @@ function buildUniquePotentialSummary(allRecords, selectedRecords) {
   selectedObjects.forEach((row, key) => {
     const cityName = String(row[1] ?? '').trim() || 'Ohne Ortsangabe';
     const streetName = String(row[10] ?? '').trim() || 'Ohne Straßenangabe';
-    const cityKey = normalizePotentialLocation(cityName);
+    const postalCode = potentialPostalCode(row[13]);
+    const cityKey = JSON.stringify([normalizePotentialLocation(postalCode), normalizePotentialLocation(cityName)]);
     const streetKey = normalizePotentialLocation(streetName);
-    if (!cities.has(cityKey)) cities.set(cityKey, {name: cityName, ...emptyCityPotentialTotals(), streets: new Map()});
+    if (!cities.has(cityKey)) cities.set(cityKey, {name: cityName, postalCode, ...emptyCityPotentialTotals(), streets: new Map()});
     const city = cities.get(cityKey);
     if (!city.streets.has(streetKey)) city.streets.set(streetKey, {name: streetName, ...emptyCityPotentialTotals(), advisors: new Map(), allocations: new Map()});
     const street = city.streets.get(streetKey);
@@ -175,7 +180,11 @@ function buildUniquePotentialSummary(allRecords, selectedRecords) {
     if (key.startsWith('unidentified:')) unidentified += 1;
   });
 
-  const sortedCities = [...cities.values()].sort((a, b) => cityPotentialCollator.compare(a.name, b.name));
+  const sortedCities = [...cities.values()].sort((a, b) => {
+    if (!a.postalCode && b.postalCode) return 1;
+    if (a.postalCode && !b.postalCode) return -1;
+    return cityPotentialCollator.compare(a.postalCode, b.postalCode) || cityPotentialCollator.compare(a.name, b.name);
+  });
   sortedCities.forEach(city => {
     city.streets = [...city.streets.values()].sort((a, b) => cityPotentialCollator.compare(a.name, b.name));
     city.streets.forEach(street => {
@@ -245,7 +254,8 @@ function refreshCityPotential() {
   document.querySelector('#cityPotentialSelection').textContent = `${selection.join(' · ') || 'Alle geladenen Potenziale'} · Alle Monate · Alle Berater`;
 
   summary.cities.forEach(city => {
-    const row = makeCityPotentialRow(city.name, city, 'city');
+    const cityLabel = `${city.postalCode || 'Ohne PLZ'} ${city.name}`;
+    const row = makeCityPotentialRow(cityLabel, city, 'city');
     const streetEntries = city.streets.map(street => {
       const child = makeCityPotentialRow(street.name, street, 'street');
       child.hidden = true;
@@ -263,7 +273,7 @@ function refreshCityPotential() {
         const setExpanded = expanded => {
           streetButton.textContent = `└ ${street.name} ${expanded ? '▴' : '▾'}`;
           streetButton.setAttribute('aria-expanded', String(expanded));
-          streetButton.setAttribute('aria-label', `Berater für ${street.name} in ${city.name} ${expanded ? 'ausblenden' : 'anzeigen'}`);
+          streetButton.setAttribute('aria-label', `Berater für ${street.name} in ${cityLabel} ${expanded ? 'ausblenden' : 'anzeigen'}`);
           advisorRows.forEach(advisorRow => { advisorRow.hidden = !expanded; });
         };
         const toggleStreet = () => setExpanded(streetButton.getAttribute('aria-expanded') !== 'true');
@@ -278,14 +288,14 @@ function refreshCityPotential() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'city-potential-toggle';
-    button.textContent = `${city.name} ▾`;
+    button.textContent = `${cityLabel} ▾`;
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-label', `Straßen für ${city.name} anzeigen`);
+    button.setAttribute('aria-label', `Straßen für ${cityLabel} anzeigen`);
     button.addEventListener('click', () => {
       const expanded = button.getAttribute('aria-expanded') !== 'true';
       button.setAttribute('aria-expanded', String(expanded));
-      button.setAttribute('aria-label', `Straßen für ${city.name} ${expanded ? 'ausblenden' : 'anzeigen'}`);
-      button.textContent = `${city.name} ${expanded ? '▴' : '▾'}`;
+      button.setAttribute('aria-label', `Straßen für ${cityLabel} ${expanded ? 'ausblenden' : 'anzeigen'}`);
+      button.textContent = `${cityLabel} ${expanded ? '▴' : '▾'}`;
       streetEntries.forEach(entry => { entry.row.hidden = !expanded; if (!expanded) entry.close(); });
     });
     row.firstChild.replaceChildren(button);
