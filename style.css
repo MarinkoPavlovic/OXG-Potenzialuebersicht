@@ -235,3 +235,9 @@
 .advisor-panel .object-search { margin-top: 16px; padding-top: 8px; }
 .city-potential-panel .city-potential-table .city-potential-street > th { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
 .city-potential-panel .city-potential-street .city-potential-toggle { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.city-potential-panel .city-potential-postal > th,
+.city-potential-panel .city-potential-postal > td { padding-top: 4px; padding-bottom: 4px; }
+.city-potential-panel .city-potential-postal > th { padding-left: 18px; }
+.city-potential-panel .city-potential-street > th { padding-left: 30px; }
+.city-potential-panel .city-potential-advisor > th { padding-left: 46px; }
+.city-potential-postal[hidden] { display: none; }

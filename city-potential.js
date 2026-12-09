@@ -253,10 +253,23 @@ function refreshCityPotential() {
   if (leadTypeSelect.value === 'old') selection.push('Alte Leads');
   document.querySelector('#cityPotentialSelection').textContent = `${selection.join(' · ') || 'Alle geladenen Potenziale'} · Alle Monate · Alle Berater`;
 
-  summary.cities.forEach(city => {
-    const cityLabel = `${city.postalCode || 'Ohne PLZ'} ${city.name}`;
-    const row = makeCityPotentialRow(cityLabel, city, 'city');
-    const streetEntries = city.streets.map(street => {
+  const places = new Map();
+  summary.cities.forEach(postal => {
+    const key = normalizePotentialLocation(postal.name);
+    if (!places.has(key)) places.set(key, {name: postal.name, ...emptyCityPotentialTotals(), postcodes: []});
+    const place = places.get(key);
+    place.postcodes.push(postal);
+    for (const field of ['total','units',...cityPotentialCategories]) place[field] += postal[field];
+    cityPotentialCategories.forEach(category => { place.categoryUnits[category] += postal.categoryUnits[category]; });
+  });
+  [...places.values()].sort((a,b) => cityPotentialCollator.compare(a.name,b.name)).forEach(place => {
+    const row = makeCityPotentialRow(place.name, place, 'city');
+    const postalEntries = place.postcodes.map(postal => {
+      const postalLabel = postal.postalCode || 'Ohne PLZ';
+      const cityLabel = `${postalLabel} ${place.name}`;
+      const postalRow = makeCityPotentialRow(postalLabel, postal, 'postal');
+      postalRow.hidden = true;
+      const streetEntries = postal.streets.map(street => {
       const child = makeCityPotentialRow(street.name, street, 'street');
       child.hidden = true;
       const advisorRows = street.advisors.length > 1 ? street.allocations.map(advisor => {
@@ -283,24 +296,41 @@ function refreshCityPotential() {
         child.addEventListener('click', toggleStreet);
         child.firstChild.replaceChildren(streetButton);
       }
-      return {row: child, advisorRows, close};
+        return {row: child, advisorRows, close};
+      });
+      const postalButton = document.createElement('button');
+      postalButton.type = 'button';
+      postalButton.className = 'city-potential-toggle';
+      const setPostalExpanded = expanded => {
+        postalButton.textContent = `└ ${postalLabel} ${expanded ? '▴' : '▾'}`;
+        postalButton.setAttribute('aria-expanded', String(expanded));
+        postalButton.setAttribute('aria-label', `Straßen für ${cityLabel} ${expanded ? 'ausblenden' : 'anzeigen'}`);
+        streetEntries.forEach(entry => { entry.row.hidden = !expanded; if (!expanded) entry.close(); });
+      };
+      setPostalExpanded(false);
+      postalButton.addEventListener('click', () => setPostalExpanded(postalButton.getAttribute('aria-expanded') !== 'true'));
+      postalRow.firstChild.replaceChildren(postalButton);
+      return {row: postalRow, streets: streetEntries, close: () => setPostalExpanded(false)};
     });
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'city-potential-toggle';
-    button.textContent = `${cityLabel} ▾`;
+    button.textContent = `${place.name} ▾`;
     button.setAttribute('aria-expanded', 'false');
-    button.setAttribute('aria-label', `Straßen für ${cityLabel} anzeigen`);
+    button.setAttribute('aria-label', `Postleitzahlen für ${place.name} anzeigen`);
     button.addEventListener('click', () => {
       const expanded = button.getAttribute('aria-expanded') !== 'true';
       button.setAttribute('aria-expanded', String(expanded));
-      button.setAttribute('aria-label', `Straßen für ${cityLabel} ${expanded ? 'ausblenden' : 'anzeigen'}`);
-      button.textContent = `${cityLabel} ${expanded ? '▴' : '▾'}`;
-      streetEntries.forEach(entry => { entry.row.hidden = !expanded; if (!expanded) entry.close(); });
+      button.setAttribute('aria-label', `Postleitzahlen für ${place.name} ${expanded ? 'ausblenden' : 'anzeigen'}`);
+      button.textContent = `${place.name} ${expanded ? '▴' : '▾'}`;
+      postalEntries.forEach(entry => { entry.row.hidden = !expanded; if (!expanded) entry.close(); });
     });
     row.firstChild.replaceChildren(button);
     body.append(row);
-    streetEntries.forEach(entry => body.append(entry.row, ...entry.advisorRows));
+    postalEntries.forEach(postal => {
+      body.append(postal.row);
+      postal.streets.forEach(street => body.append(street.row, ...street.advisorRows));
+    });
   });
   document.querySelector('#cityPotentialTotals').replaceChildren(makeCityPotentialRow('Gesamt', summary.totals, 'total'));
   document.querySelector('#cityPotentialEmpty').hidden = summary.totals.total > 0;
