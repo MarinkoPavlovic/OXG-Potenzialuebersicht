@@ -272,11 +272,11 @@ function refreshCityPotential() {
       const streetEntries = postal.streets.map(street => {
       const child = makeCityPotentialRow(street.name, street, 'street');
       child.hidden = true;
-      const advisorRows = street.advisors.length > 1 ? street.allocations.map(advisor => {
+      const advisorRows = street.allocations.map(advisor => {
         const advisorRow = makeCityPotentialRow(`${advisor.month || 'Ohne Monat'} ${advisor.name}`, advisor, 'advisor');
         advisorRow.hidden = true;
         return advisorRow;
-      }) : [];
+      });
       let close = () => {};
       if (advisorRows.length) {
         const streetButton = document.createElement('button');
