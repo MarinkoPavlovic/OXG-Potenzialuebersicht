@@ -225,7 +225,9 @@ function makeCityPotentialRow(name, totals, kind) {
     rate.className = `${categoryClass} city-potential-rate`;
     count.textContent = number(totals[category]);
     units.textContent = number(totals.categoryUnits[category]);
-    const rateBase = category === 'nonmarketable' ? totals.total : Math.max(0, totals.total - totals.nonmarketable);
+    const marketable = Math.max(0, totals.total - totals.nonmarketable);
+    const useDetermined = document.querySelector('#rateBasis')?.checked && ['contract','inprogress','interest','nonmarketable'].includes(category);
+    const rateBase = useDetermined ? Math.max(0, marketable - totals.unworked) : category === 'nonmarketable' ? totals.total : marketable;
     rate.textContent = rateBase ? pct(totals[category], rateBase) : '–';
     row.append(count, units, rate);
   });
