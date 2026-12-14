@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   const toggle = document.querySelector('#contractOverviewToggle');
+  const toggleLabel = document.querySelector('#contractOverviewLabel');
   const content = document.querySelector('#contractOverviewContent');
   const container = document.querySelector('#contractOverviewRows');
   const empty = document.querySelector('#contractOverviewEmpty');
@@ -50,7 +51,7 @@
       const heading = make('span', 'contract-overview-heading');
       const monthAverage = group.count ? averageFormat.format(group.units / group.count) : '–';
       const metrics = make('strong', 'contract-overview-metrics');
-      metrics.append(make('span','',number(group.count)),make('span','',`(${number(group.units)} WE)`),make('span','',`Ø ${monthAverage}`));
+      metrics.append(make('span','',number(group.count)),make('span','',`${number(group.units)} WE`),make('span','',`Ø ${monthAverage}`));
       button.setAttribute('aria-label', `${monthLabel(month)}: ${number(group.count)} Gestattungen, ${number(group.units)} Wohneinheiten, Durchschnitt ${monthAverage} WE`);
       const track = make('span', 'contract-overview-track'), fill = make('span', 'contract-overview-fill');
       fill.style.width = `${group.count / maximum * 100}%`; track.append(fill);
@@ -84,6 +85,7 @@
   toggle.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-checked') !== 'true';
     toggle.setAttribute('aria-checked', String(open)); content.hidden = !open;
+    toggleLabel.textContent = open ? 'Ausblenden' : 'Anzeigen';
     if (open) renderOverview();
   });
   window.refreshContractOverview = renderOverview;
