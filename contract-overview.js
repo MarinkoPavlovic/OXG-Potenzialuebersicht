@@ -49,7 +49,7 @@
       const heading = make('span', 'contract-overview-heading');
       const monthAverage = group.count ? averageFormat.format(group.units / group.count) : '–';
       const metrics = make('strong', 'contract-overview-metrics');
-      metrics.append(make('span','',number(group.count)),make('span','',`(${number(group.units)} WE)`),make('span','',monthAverage));
+      metrics.append(make('span','',number(group.count)),make('span','',`(${number(group.units)} WE)`),make('span','',`Ø ${monthAverage}`));
       button.setAttribute('aria-label', `${monthLabel(month)}: ${number(group.count)} Gestattungen, ${number(group.units)} Wohneinheiten, Durchschnitt ${monthAverage} WE`);
       heading.append(make('span', '', `${monthLabel(month)} ${open ? '▴' : '▾'}`), metrics);
       const track = make('span', 'contract-overview-track'), fill = make('span', 'contract-overview-fill');
