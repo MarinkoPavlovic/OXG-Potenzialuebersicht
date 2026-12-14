@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const toggle = document.querySelector('#contractOverviewToggle');
-  const panel = document.querySelector('#contractOverview');
+  const content = document.querySelector('#contractOverviewContent');
   const container = document.querySelector('#contractOverviewRows');
   const empty = document.querySelector('#contractOverviewEmpty');
   let expandedMonth = '';
@@ -25,7 +25,7 @@
     return latest;
   }
   function renderOverview() {
-    if (panel.hidden) return;
+    if (content.hidden) return;
     const groups = new Map();
     for (const row of typeRecords({ignoreYear:true,ignoreMonth:true})) {
       if (row[4] !== 'Vertrag abgeschlossen') continue;
@@ -72,7 +72,7 @@
   }
   toggle.addEventListener('click', () => {
     const open = toggle.getAttribute('aria-checked') !== 'true';
-    toggle.setAttribute('aria-checked', String(open)); panel.hidden = !open;
+    toggle.setAttribute('aria-checked', String(open)); content.hidden = !open;
     if (open) renderOverview();
   });
   window.refreshContractOverview = renderOverview;
