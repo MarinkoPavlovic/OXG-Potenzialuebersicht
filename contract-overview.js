@@ -42,8 +42,9 @@
     if (!groups.has(expandedMonth)) expandedMonth = '';
     const maximum = Math.max(1, ...months.map(([,group]) => group.count));
     container.replaceChildren(); empty.hidden = months.length > 0;
-    for (const [month,group] of months) {
+    for (const [index, [month,group]] of months.entries()) {
       const button = make('button', 'contract-overview-month'); button.type = 'button';
+      if (index % 2 === 1) button.classList.add('contract-overview-month-alternate');
       const open = expandedMonth === month;
       button.setAttribute('aria-expanded', String(open));
       const heading = make('span', 'contract-overview-heading');

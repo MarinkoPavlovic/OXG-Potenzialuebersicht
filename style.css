@@ -254,7 +254,8 @@
 .contract-overview-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .contract-overview-control { display: inline-flex; align-items: center; gap: 5px; color: #123d3e; font-size: 13px; font-weight: 700; }
 .contract-overview-rows { display: grid; gap: 8px; margin-top: 12px; }
-.contract-overview-month { width: 100%; padding: 0; border: 0; background: transparent; color: #123d3e; text-align: left; font: inherit; cursor: pointer; }
+.contract-overview-month { width: 100%; padding: 7px 10px; border: 0; border-radius: 5px; background: #fff; color: #123d3e; text-align: left; font: inherit; cursor: pointer; }
+.contract-overview-month-alternate { background: #edf5f3; }
 .contract-overview-month:focus-visible { outline: 2px solid #32727c; outline-offset: 3px; }
 .contract-overview-heading { display: grid; grid-template-columns: minmax(0,145px) minmax(24px,1fr) auto; align-items: center; gap: 12px; font-size: 13px; }
 .contract-overview-month-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
