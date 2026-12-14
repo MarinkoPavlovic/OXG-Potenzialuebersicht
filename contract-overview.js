@@ -11,14 +11,27 @@
     if (value !== undefined) node.textContent = value;
     return node;
   };
+  function latestNoteDate(value) {
+    let latest = '';
+    const pattern = /(?:\b(\d{4})-(\d{1,2})-(\d{1,2})\b|\b(\d{1,2})[.\/]\s*(\d{1,2})[.\/]\s*(\d{4}|\d{2})(?!\d))/g;
+    for (const match of String(value ?? '').matchAll(pattern)) {
+      const year = match[1] ? Number(match[1]) : match[6].length === 2 ? 2000 + Number(match[6]) : Number(match[6]);
+      const month = Number(match[2] || match[5]), day = Number(match[3] || match[4]);
+      const date = new Date(Date.UTC(year, month - 1, day));
+      if (year < 1900 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) continue;
+      const key = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+      if (key > latest) latest = key;
+    }
+    return latest;
+  }
   function renderOverview() {
     if (panel.hidden) return;
     const groups = new Map();
-    for (const row of typeRecords()) {
-      const month = String(row[0] ?? '').trim();
-      if (!month) continue;
-      if (!groups.has(month)) groups.set(month, {count:0, units:0, advisors:new Map()});
+    for (const row of typeRecords({ignoreYear:true,ignoreMonth:true})) {
       if (row[4] !== 'Vertrag abgeschlossen') continue;
+      const date = latestNoteDate(row[17]), month = date.slice(0,7);
+      if (!date || (yearSelect.value && yearSelect.value !== 'all' && !month.startsWith(`${yearSelect.value}-`)) || (monthSelect.value && monthSelect.value !== 'all' && month !== monthSelect.value)) continue;
+      if (!groups.has(month)) groups.set(month, {count:0, units:0, advisors:new Map()});
       const group = groups.get(month), units = Number(row[3]) || 0, name = String(row[2] ?? '').trim() || 'Nicht zugeordnet';
       group.count++; group.units += units;
       if (!group.advisors.has(name)) group.advisors.set(name, {count:0, units:0});
@@ -40,10 +53,10 @@
       container.append(button);
       if (open) {
         const detail = make('div', 'contract-overview-detail');
-        if (!group.advisors.size) detail.append(make('p', '', 'Keine Gestattungen in diesem Monat.'));
+        if (!group.advisors.size) detail.append(make('p', '', 'Keine eingereichten Aufträge in diesem Monat.'));
         else {
           const table = make('table', 'contract-overview-table');
-          table.setAttribute('aria-label', `Gestattungen nach Berater für ${monthLabel(month)}`);
+          table.setAttribute('aria-label', `Eingereichte Aufträge nach Berater für ${monthLabel(month)}`);
           const head = make('thead'), headRow = make('tr');
           ['Berater','Gestattungen','WE'].forEach(label => {const th=make('th','',label);th.scope='col';headRow.append(th);}); head.append(headRow); table.append(head);
           const body = make('tbody');

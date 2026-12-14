@@ -251,6 +251,7 @@
 .contract-overview-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .contract-overview { margin: 8px 0 12px; padding: 16px 20px; }
 .contract-overview[hidden] { display: none; }
+.contract-overview-info { margin: 4px 0 0; color: #647a79; font-size: 12px; }
 .contract-overview-rows { display: grid; gap: 8px; margin-top: 12px; }
 .contract-overview-month { width: 100%; padding: 0; border: 0; background: transparent; color: #123d3e; text-align: left; font: inherit; cursor: pointer; }
 .contract-overview-month:focus-visible { outline: 2px solid #32727c; outline-offset: 3px; }
