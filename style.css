@@ -246,7 +246,7 @@
 .contract-card-action:focus-visible { outline: 2px solid #146d70; outline-offset: -3px; }
 .contract-overview-switch { position: relative; z-index: 2; display: inline-flex; vertical-align: middle; align-items: center; width: 28px; height: 16px; margin-left: 3px; padding: 2px; border: 0; border-radius: 12px; background: #b6c8c6; cursor: pointer; }
 .contract-overview-switch span { display: block; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
-.contract-overview-switch[aria-checked="true"] { background: #ffd500; }
+.contract-overview-switch[aria-checked="true"] { background: #146d70; }
 .contract-overview-switch[aria-checked="true"] span { transform: translateX(12px); }
 .contract-overview-switch:focus-visible { outline: 2px solid #32727c; outline-offset: 2px; }
 .contract-overview { margin: 8px 0 12px; padding: 16px 20px; }

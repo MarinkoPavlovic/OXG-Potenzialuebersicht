@@ -60,8 +60,8 @@
           const head = make('thead'), headRow = make('tr');
           ['Berater','Gestattungen','WE'].forEach(label => {const th=make('th','',label);th.scope='col';headRow.append(th);}); head.append(headRow); table.append(head);
           const body = make('tbody');
-          [...group.advisors].sort((a,b) => a[0].localeCompare(b[0],'de',{sensitivity:'base',numeric:true})).forEach(([name,values]) => {
-            const tr=make('tr'), th=make('th','',name);th.scope='row';
+          [...group.advisors].sort((a,b) => a[0].localeCompare(b[0],'de',{sensitivity:'base',numeric:true})).forEach(([name,values],index) => {
+            const tr=make('tr'), th=make('th','',`${index + 1}. ${name}`);th.scope='row';
             tr.append(th,make('td','',number(values.count)),make('td','',number(values.units))); body.append(tr);
           });
           table.append(body); detail.append(table);
