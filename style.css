@@ -262,3 +262,4 @@
 .contract-overview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .contract-overview-table th, .contract-overview-table td { padding: 4px 8px; border-bottom: 1px solid #dcebe7; text-align: right; }
 .contract-overview-table th:first-child { text-align: left; }
+.contract-overview-table thead th { background: #32727c; color: #fff; }
