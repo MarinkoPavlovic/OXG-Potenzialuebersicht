@@ -261,7 +261,8 @@
 .contract-overview-fill { display: block; height: 100%; border-radius: inherit; background: #009f94; }
 .contract-overview-detail { margin: -4px 0 3px 14px; padding: 6px 10px; background: #eff8f5; border-left: 2px solid #a6cfc8; }
 .contract-overview-detail p { margin: 3px 0; font-size: 13px; }
-.contract-overview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.contract-overview-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .contract-overview-table th, .contract-overview-table td { padding: 4px 8px; border-bottom: 1px solid #dcebe7; text-align: right; }
-.contract-overview-table th:first-child { text-align: left; }
+.contract-overview-table th:first-child { width: 40%; text-align: left; }
+.contract-overview-table td { white-space: nowrap; }
 .contract-overview-table thead th { background: #32727c; color: #fff; }
