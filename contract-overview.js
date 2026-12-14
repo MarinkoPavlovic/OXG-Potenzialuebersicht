@@ -5,6 +5,7 @@
   const container = document.querySelector('#contractOverviewRows');
   const empty = document.querySelector('#contractOverviewEmpty');
   let expandedMonth = '';
+  const averageFormat = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
   const make = (tag, className, value) => {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -46,7 +47,11 @@
       const open = expandedMonth === month;
       button.setAttribute('aria-expanded', String(open));
       const heading = make('span', 'contract-overview-heading');
-      heading.append(make('span', '', `${monthLabel(month)} ${open ? '▴' : '▾'}`), make('strong', '', `${number(group.count)} (${number(group.units)} WE)`));
+      const monthAverage = group.count ? averageFormat.format(group.units / group.count) : '–';
+      const metrics = make('strong', 'contract-overview-metrics');
+      metrics.append(make('span','',number(group.count)),make('span','',`(${number(group.units)} WE)`),make('span','',monthAverage));
+      button.setAttribute('aria-label', `${monthLabel(month)}: ${number(group.count)} Gestattungen, ${number(group.units)} Wohneinheiten, Durchschnitt ${monthAverage} WE`);
+      heading.append(make('span', '', `${monthLabel(month)} ${open ? '▴' : '▾'}`), metrics);
       const track = make('span', 'contract-overview-track'), fill = make('span', 'contract-overview-fill');
       fill.style.width = `${group.count / maximum * 100}%`; track.append(fill); button.append(heading,track);
       button.addEventListener('click', () => { expandedMonth = expandedMonth === month ? '' : month; renderOverview(); });
@@ -58,12 +63,12 @@
           const table = make('table', 'contract-overview-table');
           table.setAttribute('aria-label', `Eingereichte Aufträge nach Berater für ${monthLabel(month)}`);
           const head = make('thead'), headRow = make('tr');
-          ['Berater','Gestattungen','Ø WE je Gestattung','WE'].forEach(label => {const th=make('th','',label);th.scope='col';headRow.append(th);}); head.append(headRow); table.append(head);
+          ['Berater','Gestattungen','WE','Ø WE'].forEach(label => {const th=make('th','',label);th.scope='col';headRow.append(th);}); head.append(headRow); table.append(head);
           const body = make('tbody');
           [...group.advisors].sort((a,b) => a[0].localeCompare(b[0],'de',{sensitivity:'base',numeric:true})).forEach(([name,values],index) => {
             const tr=make('tr'), th=make('th','',`${index + 1}. ${name}`);th.scope='row';
-            const average = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(values.units / values.count);
-            tr.append(th,make('td','',number(values.count)),make('td','',average),make('td','',number(values.units))); body.append(tr);
+            const average = averageFormat.format(values.units / values.count);
+            tr.append(th,make('td','',number(values.count)),make('td','',number(values.units)),make('td','',average)); body.append(tr);
           });
           table.append(body); detail.append(table);
         }
