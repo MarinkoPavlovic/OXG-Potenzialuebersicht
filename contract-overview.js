@@ -51,9 +51,12 @@
       const metrics = make('strong', 'contract-overview-metrics');
       metrics.append(make('span','',number(group.count)),make('span','',`(${number(group.units)} WE)`),make('span','',`Ø ${monthAverage}`));
       button.setAttribute('aria-label', `${monthLabel(month)}: ${number(group.count)} Gestattungen, ${number(group.units)} Wohneinheiten, Durchschnitt ${monthAverage} WE`);
-      heading.append(make('span', '', `${monthLabel(month)} ${open ? '▴' : '▾'}`), metrics);
       const track = make('span', 'contract-overview-track'), fill = make('span', 'contract-overview-fill');
-      fill.style.width = `${group.count / maximum * 100}%`; track.append(fill); button.append(heading,track);
+      fill.style.width = `${group.count / maximum * 100}%`; track.append(fill);
+      const monthName = make('span', 'contract-overview-month-name', `${monthLabel(month)} ${open ? '▴' : '▾'}`);
+      monthName.title = monthLabel(month);
+      heading.append(monthName, track, metrics);
+      button.append(heading);
       button.addEventListener('click', () => { expandedMonth = expandedMonth === month ? '' : month; renderOverview(); });
       container.append(button);
       if (open) {
