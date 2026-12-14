@@ -54,7 +54,8 @@
       button.setAttribute('aria-label', `${monthLabel(month)}: ${number(group.count)} Gestattungen, ${number(group.units)} Wohneinheiten, Durchschnitt ${monthAverage} WE`);
       const track = make('span', 'contract-overview-track'), fill = make('span', 'contract-overview-fill');
       fill.style.width = `${group.count / maximum * 100}%`; track.append(fill);
-      const monthName = make('span', 'contract-overview-month-name', `${monthLabel(month)} ${open ? '▴' : '▾'}`);
+      const shortMonthLabel = monthLabel(month).replace(/^(\S{3})\S*/, '$1');
+      const monthName = make('span', 'contract-overview-month-name', `${shortMonthLabel} ${open ? '▴' : '▾'}`);
       monthName.title = monthLabel(month);
       heading.append(monthName, track, metrics);
       button.append(heading);
