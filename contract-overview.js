@@ -58,11 +58,12 @@
           const table = make('table', 'contract-overview-table');
           table.setAttribute('aria-label', `Eingereichte Aufträge nach Berater für ${monthLabel(month)}`);
           const head = make('thead'), headRow = make('tr');
-          ['Berater','Gestattungen','WE'].forEach(label => {const th=make('th','',label);th.scope='col';headRow.append(th);}); head.append(headRow); table.append(head);
+          ['Berater','Gestattungen','Ø WE je Gestattung','WE'].forEach(label => {const th=make('th','',label);th.scope='col';headRow.append(th);}); head.append(headRow); table.append(head);
           const body = make('tbody');
           [...group.advisors].sort((a,b) => a[0].localeCompare(b[0],'de',{sensitivity:'base',numeric:true})).forEach(([name,values],index) => {
             const tr=make('tr'), th=make('th','',`${index + 1}. ${name}`);th.scope='row';
-            tr.append(th,make('td','',number(values.count)),make('td','',number(values.units))); body.append(tr);
+            const average = new Intl.NumberFormat('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1}).format(values.units / values.count);
+            tr.append(th,make('td','',number(values.count)),make('td','',average),make('td','',number(values.units))); body.append(tr);
           });
           table.append(body); detail.append(table);
         }
