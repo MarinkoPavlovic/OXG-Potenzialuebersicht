@@ -241,3 +241,24 @@
 .city-potential-panel .city-potential-street > th { padding-left: 30px; }
 .city-potential-panel .city-potential-advisor > th { padding-left: 46px; }
 .city-potential-postal[hidden] { display: none; }
+.contract-metric { position: relative; }
+.contract-card-action { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.contract-card-action:focus-visible { outline: 2px solid #146d70; outline-offset: -3px; }
+.contract-overview-switch { position: relative; z-index: 2; display: inline-flex; vertical-align: middle; align-items: center; width: 28px; height: 16px; margin-left: 3px; padding: 2px; border: 0; border-radius: 12px; background: #b6c8c6; cursor: pointer; }
+.contract-overview-switch span { display: block; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: transform .15s ease; }
+.contract-overview-switch[aria-checked="true"] { background: #ffd500; }
+.contract-overview-switch[aria-checked="true"] span { transform: translateX(12px); }
+.contract-overview-switch:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.contract-overview { margin: 8px 0 12px; padding: 16px 20px; }
+.contract-overview[hidden] { display: none; }
+.contract-overview-rows { display: grid; gap: 8px; margin-top: 12px; }
+.contract-overview-month { width: 100%; padding: 0; border: 0; background: transparent; color: #123d3e; text-align: left; font: inherit; cursor: pointer; }
+.contract-overview-month:focus-visible { outline: 2px solid #32727c; outline-offset: 3px; }
+.contract-overview-heading { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+.contract-overview-track { display: block; height: 8px; margin-top: 5px; overflow: hidden; border-radius: 5px; background: #e6eeec; }
+.contract-overview-fill { display: block; height: 100%; border-radius: inherit; background: #009f94; }
+.contract-overview-detail { margin: -4px 0 3px 14px; padding: 6px 10px; background: #eff8f5; border-left: 2px solid #a6cfc8; }
+.contract-overview-detail p { margin: 3px 0; font-size: 13px; }
+.contract-overview-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.contract-overview-table th, .contract-overview-table td { padding: 4px 8px; border-bottom: 1px solid #dcebe7; text-align: right; }
+.contract-overview-table th:first-child { text-align: left; }

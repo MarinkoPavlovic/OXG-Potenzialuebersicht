@@ -238,6 +238,7 @@ function render() {
   if (window.refreshLeadDetails) window.refreshLeadDetails();
   if (window.refreshObjectSearch) window.refreshObjectSearch();
   if (window.refreshCityPotential) window.refreshCityPotential();
+  if (window.refreshContractOverview) window.refreshContractOverview();
   const t = totals(); const city = citySelect.value;
   document.querySelector('#exportPotentialList').disabled = liveRecords === null || !advisorRecords().length;
   document.querySelector('#potentialExportStatus').textContent = '';

@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="dashboard-app-icon.svg">
     <link rel="apple-touch-icon" href="header-deutschland-tuerkis.png?v=icon">
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="stylesheet" href="style.css?v=20261209-city-postal-street">
+    <link rel="stylesheet" href="style.css?v=20261214-contract-month-breakdown">
   </head>
   <body>
     <main class="shell">
@@ -69,7 +69,7 @@
 
       <section class="metric-grid" aria-label="Kennzahlen">
         <article class="metric"><p>Gesamtpotenzial</p><strong id="total">–</strong><small id="scope">–</small><div class="marketable-total"><span>Vermarktbares Potenzial</span><strong id="marketableTotal">–</strong></div></article>
-        <article class="metric accent detail-trigger" role="button" tabindex="0" data-detail="contract" aria-label="Leads mit Gestattung anzeigen"><p>Gestattung</p><strong id="contracts">–</strong><small id="contractRate">–</small></article>
+        <article class="metric accent contract-metric"><p>Gestattung <button type="button" id="contractOverviewToggle" class="contract-overview-switch" role="switch" aria-checked="false" aria-label="Monatsübersicht der Gestattungen anzeigen" aria-controls="contractOverview"><span></span></button></p><strong id="contracts">–</strong><small id="contractRate">–</small><button type="button" class="contract-card-action detail-trigger" data-detail="contract" aria-label="Leads mit Gestattung anzeigen"></button></article>
         <article class="metric warning detail-trigger" role="button" tabindex="0" data-detail="unworked" aria-label="Nicht ermittelte Leads anzeigen"><p>Nicht ermittelt</p><strong id="open">–</strong><small id="openRate">–</small></article>
         <article class="metric detail-trigger" role="button" tabindex="0" data-detail="inprogress" aria-label="Leads in Bearbeitung anzeigen"><p>In Bearbeitung</p><strong id="inProgress">–</strong><small id="inProgressRate">–</small></article>
         <article class="metric detail-trigger" role="button" tabindex="0" data-detail="interest" aria-label="Leads ohne Interesse anzeigen"><p>Kein Interesse</p><strong id="noInterest">–</strong><small id="noInterestRate">–</small></article>
@@ -77,6 +77,11 @@
       </section>
 
       <div id="analysisSections" hidden>
+      <section id="contractOverview" class="panel contract-overview" aria-label="Gestattungen nach Listenmonat" hidden>
+        <h2>Gestattungen nach Monat</h2>
+        <div id="contractOverviewRows" class="contract-overview-rows"></div>
+        <p id="contractOverviewEmpty" hidden>Für diese Auswahl sind keine Listenmonate vorhanden.</p>
+      </section>
       <label class="rate-option"><input type="checkbox" id="rateBasis"> Nur ermittelte Leads</label>
 
       <section class="dashboard-grid">
@@ -179,7 +184,8 @@
     <script src="nonmarketable-details.js"></script>
     <script src="todo-data.js"></script>
     <script src="lead-types-data.js"></script>
-    <script src="app.js?v=20261125-owner-open-unique"></script>
+    <script src="app.js?v=20261214-contract-month-breakdown"></script>
+    <script src="contract-overview.js?v=20261214-month-advisors"></script>
     <script src="lead-details.js?v=20261125-owner-open-unique"></script>
     <script src="city-potential.js?v=20261210-determined-rates"></script>
     <script src="table-fit.js?v=20261110-fit-available-space"></script>
