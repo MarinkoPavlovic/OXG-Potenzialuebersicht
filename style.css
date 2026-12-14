@@ -267,6 +267,10 @@
 .contract-overview-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 .contract-overview-table th, .contract-overview-table td { padding: 4px 8px; border-bottom: 1px solid #dcebe7; text-align: right; }
 .contract-overview-table th:first-child { text-align: left; }
+.contract-overview-advisor-line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.contract-overview-advisor-name { flex: 0 1 145px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.contract-overview-advisor-track { flex: 1 1 30px; min-width: 16px; height: 8px; }
+.contract-overview-advisor-fill { display: block; height: 100%; border-radius: 5px; background: #e9bf29; }
 .contract-overview-table thead th:nth-child(2) { width: 110px; }
 .contract-overview-table thead th:nth-child(3), .contract-overview-table thead th:nth-child(4) { width: 64px; }
 .contract-overview-table td { white-space: nowrap; }

@@ -71,8 +71,15 @@
           const head = make('thead'), headRow = make('tr');
           ['Berater','Gestattungen','WE','Ø WE'].forEach(label => {const th=make('th','',label);th.scope='col';headRow.append(th);}); head.append(headRow); table.append(head);
           const body = make('tbody');
+          const advisorMaximum = Math.max(1, ...[...group.advisors.values()].map(advisor => advisor.count));
           [...group.advisors].sort((a,b) => a[0].localeCompare(b[0],'de',{sensitivity:'base',numeric:true})).forEach(([name,values],index) => {
-            const tr=make('tr'), th=make('th','',`${index + 1}. ${name}`);th.scope='row';
+            const tr=make('tr'), th=make('th');th.scope='row';
+            const advisorLine=make('span','contract-overview-advisor-line');
+            const advisorName=make('span','contract-overview-advisor-name',`${index + 1}. ${name}`);
+            advisorName.title=name;
+            const advisorTrack=make('span','contract-overview-advisor-track'), advisorFill=make('span','contract-overview-advisor-fill');
+            advisorFill.style.width=`${values.count / advisorMaximum * 100}%`;
+            advisorTrack.setAttribute('aria-hidden','true'); advisorTrack.append(advisorFill); advisorLine.append(advisorName,advisorTrack); th.append(advisorLine);
             const average = averageFormat.format(values.units / values.count);
             tr.append(th,make('td','',number(values.count)),make('td','',number(values.units)),make('td','',average)); body.append(tr);
           });
