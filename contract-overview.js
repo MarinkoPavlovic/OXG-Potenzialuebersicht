@@ -13,26 +13,26 @@
     if (value !== undefined) node.textContent = value;
     return node;
   };
-  function latestNoteDate(value) {
-    let latest = '';
-    const pattern = /(?:\b(\d{4})-(\d{1,2})-(\d{1,2})\b|\b(\d{1,2})[.\/]\s*(\d{1,2})[.\/]\s*(\d{4}|\d{2})(?!\d))/g;
-    for (const match of String(value ?? '').matchAll(pattern)) {
-      const year = match[1] ? Number(match[1]) : match[6].length === 2 ? 2000 + Number(match[6]) : Number(match[6]);
-      const month = Number(match[2] || match[5]), day = Number(match[3] || match[4]);
-      const date = new Date(Date.UTC(year, month - 1, day));
-      if (year < 1900 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) continue;
-      const key = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-      if (key > latest) latest = key;
-    }
-    return latest;
+  function lastEntryDate(value) {
+    // The notes editor prepends each new entry to the existing history.
+    const firstLine = String(value ?? '').trimStart().split(/\r?\n/, 1)[0];
+    const match = /^(?:(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[./][ \t]*(\d{1,2})[./][ \t]*(\d{4}|\d{2}))(?=$|[ \t:])/.exec(firstLine);
+    if (!match) return '';
+    const yearText = match[1] ?? match[6];
+    const year = Number(yearText) + (yearText.length === 2 ? 2000 : 0);
+    const month = Number(match[2] ?? match[5]);
+    const day = Number(match[3] ?? match[4]);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    if (year < 1900 || date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return '';
+    return date.toISOString().slice(0, 10);
   }
   function renderOverview() {
     if (content.hidden) return;
     const groups = new Map();
     for (const row of typeRecords({ignoreYear:true,ignoreMonth:true})) {
       if (row[4] !== 'Vertrag abgeschlossen') continue;
-      const date = latestNoteDate(row[17]), month = date.slice(0,7);
-      if (!date || (yearSelect.value && yearSelect.value !== 'all' && !month.startsWith(`${yearSelect.value}-`)) || (monthSelect.value && monthSelect.value !== 'all' && month !== monthSelect.value)) continue;
+      const month = lastEntryDate(row[17]).slice(0,7);
+      if (!month || (yearSelect.value && yearSelect.value !== 'all' && !month.startsWith(`${yearSelect.value}-`)) || (monthSelect.value && monthSelect.value !== 'all' && month !== monthSelect.value)) continue;
       if (!groups.has(month)) groups.set(month, {count:0, units:0, advisors:new Map()});
       const group = groups.get(month), units = Number(row[3]) || 0, name = String(row[2] ?? '').trim() || 'Nicht zugeordnet';
       group.count++; group.units += units;
