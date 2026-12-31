@@ -10,12 +10,8 @@ function potentialPostalCode(value) {
   return /^\d{1,5}$/.test(postal) ? postal.padStart(5, '0') : postal;
 }
 
-function uniquePotentialKey(row, index) {
-  const id = normalizeAdsId(row[9]).replace(/^(\d+)\.0$/, '$1');
-  if (id) return `id:${id}`;
-  const address = [row[1], row[13], row[10], row[11], row[12]].map(normalizePotentialLocation);
-  if (address[0] && address[2] && address[3]) return `address:${JSON.stringify(address)}`;
-  return `unidentified:${index}`;
+function uniquePotentialKey(row, index, addresses) {
+  return potentialObjectKey(row, index, addresses);
 }
 
 function uniquePotentialCategory(row) {
@@ -55,8 +51,9 @@ function emptyCityPotentialTotals() {
 
 function uniqueCityPotentialExportRecords(allRecords, selectedRecords) {
   const keys = new Map(), bestStatus = new Map(), selected = new Map(), latestUnits = new Map();
+  const addresses = indexPotentialAddresses(allRecords);
   allRecords.forEach((row, index) => {
-    const key = uniquePotentialKey(row, index);
+    const key = uniquePotentialKey(row, index, addresses);
     keys.set(row, key);
     const previous = bestStatus.get(key);
     const priority = cityPotentialPriority.indexOf(uniquePotentialCategory(row));
@@ -65,7 +62,7 @@ function uniqueCityPotentialExportRecords(allRecords, selectedRecords) {
     }
   });
   selectedRecords.forEach((row, index) => {
-    const key = keys.get(row) ?? uniquePotentialKey(row, allRecords.length + index);
+    const key = keys.get(row) ?? uniquePotentialKey(row, allRecords.length + index, addresses);
     const previous = selected.get(key);
     if (!previous || preferPotentialAddress(row, previous)) selected.set(key, row);
     const units = Number(row[3]), period = String(row[0] ?? ''), current = latestUnits.get(key);
@@ -84,9 +81,10 @@ function uniqueCityPotentialExportRecords(allRecords, selectedRecords) {
 
 function buildUniquePotentialSummary(allRecords, selectedRecords) {
   const keys = new Map();
+  const addresses = indexPotentialAddresses(allRecords);
   const bestCategories = new Map();
   allRecords.forEach((row, index) => {
-    const key = uniquePotentialKey(row, index);
+    const key = uniquePotentialKey(row, index, addresses);
     keys.set(row, key);
     const category = uniquePotentialCategory(row);
     const previous = bestCategories.get(key);
@@ -99,7 +97,7 @@ function buildUniquePotentialSummary(allRecords, selectedRecords) {
   const objectUnits = new Map();
   const objectAdvisors = new Map();
   selectedRecords.forEach((row, index) => {
-    const key = keys.get(row) ?? uniquePotentialKey(row, allRecords.length + index);
+    const key = keys.get(row) ?? uniquePotentialKey(row, allRecords.length + index, addresses);
     const previous = selectedObjects.get(key);
     if (!previous || preferPotentialAddress(row, previous)) selectedObjects.set(key, row);
     const advisorName = String(row[2] ?? '').trim() || 'Nicht zugeordnet';

@@ -17,8 +17,14 @@ function exportDateSerial(value) {
   return serial>=61?serial:null;
 }
 function uniqueExportRecords(records) {
-  const seen=new Set();
-  return records.filter(row=>{const id=normalizeAdsId(row[9]);if(!id)return true;if(seen.has(id))return false;seen.add(id);return true;});
+  const seen = new Set();
+  const addresses = indexPotentialAddresses([...(liveRecords ?? []), ...records]);
+  return records.filter((row, index) => {
+    const key = potentialObjectKey(row, index, addresses);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 function leadExportValues(row, includeNotes = true, category = '') {
   const yesNo = value => value === 'ja' ? 'Ja' : value === 'nein' ? 'Nein' : value || '';

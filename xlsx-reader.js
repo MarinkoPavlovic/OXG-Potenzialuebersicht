@@ -1,6 +1,6 @@
 /* Extract only dashboard fields; workbook files are never modified. */
 const sheetNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const required = ['ADS-ID','WE','Ort','ET ermittelt','ET wohnt im Objekt','Bemerkung','Eigene Notizen'];
+const required = ['WE','Ort','ET ermittelt','ET wohnt im Objekt','Bemerkung','Eigene Notizen'];
 function xml(content) {
   const document = new DOMParser().parseFromString(content, 'application/xml');
   if (document.getElementsByTagName('parsererror').length) throw Error('Ungültiger Excel-Dateiinhalt');
@@ -46,8 +46,15 @@ export async function parsePotentialWorkbook(buffer, file) {
   if(!rows.length)throw Error('Datenblatt ist leer');
   const header=cells(rows[0]); const columns={};
   for(const [column,value] of Object.entries(header)) columns[normal(value)]=column;
-  const candidateRows=rows.slice(1).filter(row=>!hasFormula(row,'A')).map(cells).filter(row=>/^\d+(?:\.0)?$/.test(normal(row.A)));
-  const standardNeighbours=columns['ADS-ID']==='A' && columns['WE']==='B' && columns['Ort']==='D' && columns['ET ermittelt']==='H' && columns['ET kontaktiert']==='J' && columns['Termin']==='L' && columns['Eigene Notizen']==='M';
+  function objectRow(row, values) {
+    const get = name => normal(values[columns[name]]);
+    const hasId = /^\d+(?:\.0)?$/.test(get('ADS-ID')) && !hasFormula(row, columns['ADS-ID']);
+    const hasAddress = Boolean(get('Straße') && get('Nr.') && (get('Ort') || get('PLZ')));
+    return hasId || hasAddress;
+  }
+  const candidateRows = rows.slice(1).map(row => ({row, values: cells(row)}))
+    .filter(({row, values}) => objectRow(row, values)).map(({values}) => values);
+  const standardNeighbours=(!columns['ADS-ID'] || columns['ADS-ID']==='A') && columns['WE']==='B' && columns['Ort']==='D' && columns['ET ermittelt']==='H' && columns['ET kontaktiert']==='J' && columns['Termin']==='L' && columns['Eigene Notizen']==='M';
   if(standardNeighbours && !columns['ET wohnt im Objekt'] && !normal(header.I) && candidateRows.every(row=>['','ja','nein'].includes(normal(row.I).toLocaleLowerCase('de-DE')))) columns['ET wohnt im Objekt']='I';
   const knownStatuses=new Set(['','ET hat kein Interesse','Unterlagen beim Kunden','Vertrag abgeschlossen','Vertrag bei anderem MB','Unterlagen zusenden','GF bei anderem Anbieter','Objekt existiert nicht','ET nicht ermittelbar','Vertrag online abgeschlossen','Termin mit Kunden','GK Objekt','MHV grau']);
   if(standardNeighbours && !columns.Bemerkung && candidateRows.every(row=>knownStatuses.has(normal(row.K)))) columns.Bemerkung='K';
@@ -64,9 +71,10 @@ export async function parsePotentialWorkbook(buffer, file) {
   }
   const records=[];
   for(const row of rows.slice(1)) {
-    if(hasFormula(row,columns['ADS-ID']))continue;
     const values=cells(row), get=name=>normal(values[columns[name]]);
-    const id=get('ADS-ID'); if(!/^\d+(?:\.0)?$/.test(id))continue;
+    if (!objectRow(row, values)) continue;
+    const rawId = get('ADS-ID');
+    const id = /^\d+(?:\.0)?$/.test(rawId) ? rawId : '';
     const status=get('Bemerkung'), determined=get('ET ermittelt').toLocaleLowerCase('de-DE'), residence=get('ET wohnt im Objekt').toLocaleLowerCase('de-DE');
     const notes=get('Eigene Notizen');
     const isNew=/erst\s*[- ]?\s*(?:an)?g[aä]ng|neues\s+poten[zt]ial/i.test(notes);

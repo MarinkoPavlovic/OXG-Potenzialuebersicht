@@ -22,14 +22,13 @@ function openObjectDetails(row) {
 const normalizeAdsId = value => String(value ?? '').trim().toLocaleUpperCase('de-DE');
 const existingContractStatuses = new Set(['Vertrag abgeschlossen','Vertrag online abgeschlossen','Vertrag bei anderem MB']);
 function collectContractedLeadIds(records) {
-  return new Set(records.filter(row=>existingContractStatuses.has(row[4]) && normalizeAdsId(row[9])).map(row=>normalizeAdsId(row[9])));
+  return collectPotentialStatusKeys(records, row => existingContractStatuses.has(row[4]));
 }
 function collectDeterminedLeadIds(records) {
-  return new Set(records.filter(row => String(row[5] ?? '').trim().toLocaleLowerCase('de-DE') === 'ja' && normalizeAdsId(row[9])).map(row => normalizeAdsId(row[9])));
+  return collectPotentialStatusKeys(records, row => String(row[5] ?? '').trim().toLocaleLowerCase('de-DE') === 'ja');
 }
 function hasExistingContract(row, ids) {
-  const id=normalizeAdsId(row[9]);
-  return Boolean(id && ids.has(id));
+  return hasPotentialStatus(row, ids);
 }
 function formatLeadSummary(records, visible) {
   const units=records.reduce((sum,row)=>sum+(Number(row[3])||0),0);
@@ -75,6 +74,7 @@ function onsiteRecordsForDisplay(records, allRecords) {
 window.onsiteRecordsForDisplay = onsiteRecordsForDisplay;
 function onsiteRecordsForTile(records, allRecords, detailCategory = 'onsite') {
   const keys = new Map(), priorities = new Map(), chosen = new Map();
+  const addresses = indexPotentialAddresses(allRecords);
   const category = row => {
     const status = String(row[4] ?? '').trim();
     if (status === 'Vertrag abgeschlossen') return 0;
@@ -83,16 +83,14 @@ function onsiteRecordsForTile(records, allRecords, detailCategory = 'onsite') {
     return matchesLeadDetail(row,'unworked') ? 4 : 3;
   };
   allRecords.forEach((row,index) => {
-    const id=normalizeAdsId(row[9]);
-    const key=typeof uniquePotentialKey === 'function' ? uniquePotentialKey(row,index) : id ? `id:${id}` : `unidentified:${index}`;
+    const key = potentialObjectKey(row, index, addresses);
     keys.set(row,key);
     priorities.set(key,Math.min(priorities.get(key) ?? Infinity,category(row)));
   });
   const determinedIds=collectDeterminedLeadIds(allRecords);
   records.forEach((row,index) => {
     if (!matchesLeadDetail(row,detailCategory)) return;
-    const id=normalizeAdsId(row[9]);
-    if (matchesLeadDetail(row,'unworked') && id && determinedIds.has(id)) return;
+    if (matchesLeadDetail(row,'unworked') && hasPotentialStatus(row, determinedIds)) return;
     const key=keys.get(row) ?? `unmatched:${index}`;
     if ((priorities.get(key) ?? category(row)) < 3) return;
     const previous=chosen.get(key);
@@ -160,7 +158,7 @@ function refreshLeadDetails() {
   if(liveRecords===null){leadDetailsInfo.textContent='Für die Einzelansicht bitte zuerst die Beraterlisten über OneDrive vollständig einlesen.';return;}
   contractedLeadIds=collectContractedLeadIds(liveRecords);
   const determinedIds = activeLeadDetail === 'unworked' ? collectDeterminedLeadIds(liveRecords) : null;
-  leadDetailRecords=typeRecords().filter(row=>matchesLeadDetail(row,activeLeadDetail) && matchesLeadNoteSearch(row) && (!determinedIds || !matchesLeadDetail(row,'unworked') || !normalizeAdsId(row[9]) || !determinedIds.has(normalizeAdsId(row[9])))).sort(activeLeadDetail==='contract'?compareGestattungLeads:compareLeadAddresses);
+  leadDetailRecords=typeRecords().filter(row=>matchesLeadDetail(row,activeLeadDetail) && matchesLeadNoteSearch(row) && (!determinedIds || !matchesLeadDetail(row,'unworked') || !hasPotentialStatus(row, determinedIds))).sort(activeLeadDetail==='contract'?compareGestattungLeads:compareLeadAddresses);
   if (activeLeadDetail === 'onsite') leadDetailRecords=onsiteRecordsForDisplay(typeRecords(),liveRecords);
   appendLeadDetails();
   document.querySelector('#exportLeadDetails').disabled = !canExportLeadDetails() || !leadDetailRecords.length;
