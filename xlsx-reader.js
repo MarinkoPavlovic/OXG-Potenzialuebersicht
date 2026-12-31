@@ -1,6 +1,6 @@
 /* Extract only dashboard fields; workbook files are never modified. */
 const sheetNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
-const required = ['WE','Ort','ET ermittelt','ET wohnt im Objekt','Bemerkung','Eigene Notizen'];
+const required = ['WE','PLZ','Ort','Straße','Nr.','ET ermittelt','ET wohnt im Objekt','Bemerkung','Eigene Notizen'];
 function xml(content) {
   const document = new DOMParser().parseFromString(content, 'application/xml');
   if (document.getElementsByTagName('parsererror').length) throw Error('Ungültiger Excel-Dateiinhalt');
@@ -40,20 +40,24 @@ export async function parsePotentialWorkbook(buffer, file) {
     }
     return result;
   }
-  function hasFormula(row, column) {
-    return nodes(row,'c').some(cell => (cell.getAttribute('r')||'').match(/^[A-Z]+/i)?.[0] === column && nodes(cell,'f').length > 0);
-  }
   if(!rows.length)throw Error('Datenblatt ist leer');
   const header=cells(rows[0]); const columns={};
   for(const [column,value] of Object.entries(header)) columns[normal(value)]=column;
-  function objectRow(row, values) {
+  function objectRow(values) {
     const get = name => normal(values[columns[name]]);
-    const hasId = /^\d+(?:\.0)?$/.test(get('ADS-ID')) && !hasFormula(row, columns['ADS-ID']);
-    const hasAddress = Boolean(get('Straße') && get('Nr.') && (get('Ort') || get('PLZ')));
-    return hasId || hasAddress;
+    return Boolean(get('PLZ') && get('Ort') && get('Straße') && get('Nr.'));
   }
-  const candidateRows = rows.slice(1).map(row => ({row, values: cells(row)}))
-    .filter(({row, values}) => objectRow(row, values)).map(({values}) => values);
+  const candidateRows = [];
+  let previousRow = Number(rows[0].getAttribute('r')) || 1;
+  for (const row of rows.slice(1)) {
+    const rowNumber = Number(row.getAttribute('r')) || previousRow + 1;
+    const values = cells(row);
+    // Excel may omit the empty separator row entirely from the worksheet XML.
+    const empty = Object.values(values).every(value => !normal(value));
+    if (candidateRows.length && (empty || rowNumber > previousRow + 1)) break;
+    previousRow = rowNumber;
+    if (objectRow(values)) candidateRows.push(values);
+  }
   const standardNeighbours=(!columns['ADS-ID'] || columns['ADS-ID']==='A') && columns['WE']==='B' && columns['Ort']==='D' && columns['ET ermittelt']==='H' && columns['ET kontaktiert']==='J' && columns['Termin']==='L' && columns['Eigene Notizen']==='M';
   if(standardNeighbours && !columns['ET wohnt im Objekt'] && !normal(header.I) && candidateRows.every(row=>['','ja','nein'].includes(normal(row.I).toLocaleLowerCase('de-DE')))) columns['ET wohnt im Objekt']='I';
   const knownStatuses=new Set(['','ET hat kein Interesse','Unterlagen beim Kunden','Vertrag abgeschlossen','Vertrag bei anderem MB','Unterlagen zusenden','GF bei anderem Anbieter','Objekt existiert nicht','ET nicht ermittelbar','Vertrag online abgeschlossen','Termin mit Kunden','GK Objekt','MHV grau']);
@@ -70,9 +74,8 @@ export async function parsePotentialWorkbook(buffer, file) {
     return value;
   }
   const records=[];
-  for(const row of rows.slice(1)) {
-    const values=cells(row), get=name=>normal(values[columns[name]]);
-    if (!objectRow(row, values)) continue;
+  for(const values of candidateRows) {
+    const get=name=>normal(values[columns[name]]);
     const rawId = get('ADS-ID');
     const id = /^\d+(?:\.0)?$/.test(rawId) ? rawId : '';
     const status=get('Bemerkung'), determined=get('ET ermittelt').toLocaleLowerCase('de-DE'), residence=get('ET wohnt im Objekt').toLocaleLowerCase('de-DE');

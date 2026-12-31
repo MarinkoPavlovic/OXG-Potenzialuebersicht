@@ -1,5 +1,5 @@
 import { discoverPotentialFiles, downloadPotentialFile } from './onedrive-reader.js';
-import { parsePotentialWorkbook } from './xlsx-reader.js?v=address-import-1';
+import { parsePotentialWorkbook } from './xlsx-reader.js?v=object-rows-2';
 import { availableYears, availableMonths, filesForPeriod } from './load-period.js';
 
 const clientId='254bb75b-6f37-4d86-9c9c-e65de69b4c31';
