@@ -1,5 +1,6 @@
 function normalizePotentialId(value) {
-  return String(value ?? '').trim().toLocaleUpperCase('de-DE').replace(/^(\d+)\.0$/, '$1');
+  const id = String(value ?? '').trim();
+  return /^\d+(?:\.0)?$/.test(id) ? id.replace(/\.0$/, '') : '';
 }
 
 function potentialObjectAddressKey(row) {
